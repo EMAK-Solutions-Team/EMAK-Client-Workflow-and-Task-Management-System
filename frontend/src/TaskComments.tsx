@@ -6,6 +6,17 @@ import {
 import { useAuth } from './auth';
 import { TaskComment } from './types';
 
+const ontarioDateTime = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Toronto',
+  dateStyle: 'medium',
+  timeStyle: 'short'
+});
+
+function formatCommentTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : ontarioDateTime.format(date);
+}
+
 export default function TaskComments({ taskId }: { taskId: number }) {
   const { token } = useAuth();
 
@@ -112,7 +123,7 @@ export default function TaskComments({ taskId }: { taskId: number }) {
                 <strong>{item.authorName}</strong>
                 {' - '}
                 <time dateTime={item.createdAt}>
-                  {new Date(item.createdAt).toLocaleString()}
+                  {formatCommentTime(item.createdAt)}
                 </time>
               </p>
 

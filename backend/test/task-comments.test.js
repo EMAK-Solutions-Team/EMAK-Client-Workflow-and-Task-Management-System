@@ -85,6 +85,7 @@ test('assigned Team Members create persistent comments with author and timestamp
   assert.equal(created.body.comment.authorName, 'Mehak Gill');
   assert.equal(created.body.comment.comment, 'Initial design is ready.');
   assert.equal(Number.isNaN(Date.parse(created.body.comment.createdAt)), false);
+  assert.match(created.body.comment.createdAt, /Z$/);
 
   const loaded = await request(commentsRoute(1), tokenFor(2));
   assert.equal(loaded.status, 200);

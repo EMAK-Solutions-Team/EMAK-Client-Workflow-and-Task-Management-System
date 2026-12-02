@@ -11,7 +11,7 @@ const commentSelect = `
     c.author_id AS "authorId",
     u.name AS "authorName",
     c.comment_text AS comment,
-    c.created_at::text AS "createdAt"
+    to_char(c.created_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
   FROM task_comments c
   JOIN users u ON u.id = c.author_id
 `;
