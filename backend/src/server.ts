@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { authRouter } from './authRoutes';
 import { projectRouter } from './projectRoutes';
 import { taskRouter, userRouter } from './taskRoutes';
+import { startDeadlineReminderScheduler } from './deadlineNotificationScheduler';
 
 dotenv.config();
 
@@ -25,5 +26,6 @@ app.get('/api/health', (_req, res) => {
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
+    startDeadlineReminderScheduler();
   });
 }
