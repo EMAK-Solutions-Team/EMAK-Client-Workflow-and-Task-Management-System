@@ -14,6 +14,7 @@ A web-based project and task management platform designed for an architectural f
 - Read-only Team Member project access and client-filtered access
 - Persistent task comments for Managers and assigned Team Members
 - Manager-only project reports with milestones, tasks, and progress summaries
+- Automated deadline reminders delivered to a free local Mailpit inbox
 - Automated authentication, authorization, and project tests
 
 ## Project structure
@@ -23,7 +24,7 @@ A web-based project and task management platform designed for an architectural f
 
 ## Local setup
 
-Requires Node.js 18 or newer and npm.
+Requires Node.js 20 or newer and npm.
 
 ### Backend
 
@@ -36,6 +37,31 @@ npm run dev
 ```
 
 Set `DATABASE_URL` and `JWT_SECRET` in `backend/.env`. The API runs at `http://localhost:4000`.
+
+### Local deadline-reminder inbox
+
+Start Mailpit from the repository root:
+
+```bash
+docker compose up -d mailpit
+```
+
+Mailpit receives local development emails at `http://localhost:8025`. It does not deliver mail to real external inboxes and does not require a paid account.
+
+Copy the reminder settings from `backend/.env.example` into `backend/.env`, then apply the updated schema:
+
+```bash
+cd backend
+npm run db:schema
+```
+
+When `DEADLINE_REMINDERS_ENABLED=true`, the backend checks at startup and then every 60 minutes. For a demo, trigger the same check manually:
+
+```bash
+npm run reminders:run
+```
+
+An incomplete task is eligible when its due-date deadline, treated as 11:59 p.m. in `America/Toronto`, is no more than 24 hours away. Each task receives only one reminder for a given due date. Open Mailpit to view the recipient, subject, and message.
 
 ### Frontend
 
@@ -150,9 +176,7 @@ Missing or invalid tokens return `401`; Team Members and Clients receive `403`. 
 
 ## Planned features
 
-- Task assignment and progress tracking
 - Document links
-- Deadline notifications
 
 <sub>Team members: <span title="Emilio Conde Ludena">Emilio</span>, <span title="Mehak Gill">Mehak</span>, <span title="Arnav Chachra">Arnav</span>, <span title="Kasper Luboinski">Kasper</span></sub>
 <br><sub><sup>*Hover for full name*</sup></sub>
